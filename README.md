@@ -12,7 +12,16 @@ to an app server.
 
 **[Open the live MurmurX voice lab →](https://mohamadkanso.github.io/MurmurX/)**
 
-The live website gives you two choices:
+Play the first turn, then compare it with the full sample. Adjust the pause to hear
+how a voice assistant can interrupt a caller. Open a short audio file to test
+your own recording locally (up to 60 seconds and 12 MB).
+
+The browser checks first-channel energy in 10 ms frames. Background noise can
+trigger it. Desktop capture uses WebRTC VAD, waits for speech before counting
+silence and keeps 200 ms of pre-roll. Both stop at the configured pause or
+the recording limit. Run the capture tests with `python3 -m unittest discover -s tests`.
+
+[Chat](https://mohamadkanso.github.io/MurmurX/#demo) offers two modes:
 
 1. **Real Qwen Lite** — loads Qwen 2.5 0.5B into a compatible browser and runs
    the model on your device with WebGPU.

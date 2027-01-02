@@ -1,5 +1,6 @@
 const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-const SYSTEM_PROMPT = "You are MurmurX: concise, helpful, no fluff. Return at most two sentences unless asked otherwise. If unsure, ask one clarifying question.";
+const SYSTEM_PROMPT =
+  "You are MurmurX: concise, helpful, no fluff. Return at most two sentences unless asked otherwise. If unsure, ask one clarifying question.";
 
 const state = {
   mode: "idle",
@@ -41,7 +42,9 @@ function setEngineMode(mode) {
   els.input.disabled = !ready;
   els.send.disabled = !ready;
   els.mic.disabled = !ready || !state.recognition;
-  els.input.placeholder = ready ? "Ask MurmurX anything…" : "Choose an engine, then ask MurmurX anything…";
+  els.input.placeholder = ready
+    ? "Ask MurmurX anything…"
+    : "Choose an engine, then ask MurmurX anything…";
   els.micLabel.textContent = !state.recognition
     ? "Speech input unavailable — type below"
     : ready
@@ -89,8 +92,14 @@ function finishSpeechCapture() {
 }
 
 function startSpeechCapture() {
-  if (!state.recognition || state.busy || state.speechSessionActive || state.recognitionActive) return;
-  speechSynthesis.cancel();
+  if (
+    !state.recognition ||
+    state.busy ||
+    state.speechSessionActive ||
+    state.recognitionActive
+  )
+    return;
+  window.speechSynthesis?.cancel();
   window.clearTimeout(state.recognitionRestartTimer);
   state.recognitionRestartTimer = null;
   state.recognitionError = "";
@@ -123,15 +132,24 @@ function stopSpeechCapture() {
 }
 
 function setStage(stage) {
-  els.stages.forEach((item) => item.classList.toggle("active", item.dataset.stage === stage));
+  els.stages.forEach((item) =>
+    item.classList.toggle("active", item.dataset.stage === stage),
+  );
 }
 
 function appendMessage(role, text = "", label = "") {
   const article = document.createElement("article");
   article.className = `message ${role}`;
-  if (state.mode === "guided" && role === "assistant") article.classList.add("guided");
+  if (state.mode === "guided" && role === "assistant")
+    article.classList.add("guided");
   const meta = document.createElement("span");
-  meta.textContent = label || (role === "user" ? "YOU / TRANSCRIPT" : state.mode === "qwen" ? "MURMURX / QWEN LITE" : "MURMURX / GUIDED PREVIEW");
+  meta.textContent =
+    label ||
+    (role === "user"
+      ? "YOU / TRANSCRIPT"
+      : state.mode === "qwen"
+        ? "MURMURX / QWEN LITE"
+        : "MURMURX / GUIDED PREVIEW");
   const paragraph = document.createElement("p");
   paragraph.textContent = text;
   article.append(meta, paragraph);
@@ -145,10 +163,18 @@ function guidedReply(prompt) {
   if (text.includes("rag")) {
     return "RAG lets an AI look up useful information before it answers. It is like giving the model the right notes before asking the question.";
   }
-  if (text.includes("morning") || text.includes("focus") || text.includes("plan")) {
+  if (
+    text.includes("morning") ||
+    text.includes("focus") ||
+    text.includes("plan")
+  ) {
     return "Pick one important outcome, protect a 60-minute focus block, then handle messages after it. Keep the plan small enough to finish.";
   }
-  if (text.includes("private") || text.includes("privacy") || text.includes("local")) {
+  if (
+    text.includes("private") ||
+    text.includes("privacy") ||
+    text.includes("local")
+  ) {
     return "Private AI keeps audio, prompts, and model work on your own device whenever possible. MurmurX is designed around that local loop.";
   }
   if (text.includes("hello") || text.includes("hi ") || text === "hi") {
@@ -158,10 +184,19 @@ function guidedReply(prompt) {
 }
 
 async function loadQwen() {
-  if (state.busy || state.engine) return;
+  if (state.busy || state.speechSessionActive) return;
+  if (state.engine) {
+    setEngineMode("qwen");
+    els.engineBadge.textContent = "QWEN READY";
+    els.sessionMode.textContent = "QWEN LITE / ON-DEVICE";
+    els.engineStatus.textContent = "Running locally on your GPU.";
+    els.progress.style.width = "100%";
+    return;
+  }
   if (!navigator.gpu) {
     els.engineBadge.textContent = "WEBGPU REQUIRED";
-    els.engineStatus.textContent = "This browser cannot expose WebGPU to the model. Use a recent desktop Chrome, or open the guided preview now.";
+    els.engineStatus.textContent =
+      "This browser cannot expose WebGPU to the model. Use a recent desktop Chrome, or open the guided preview now.";
     return;
   }
   state.busy = true;
@@ -171,23 +206,33 @@ async function loadQwen() {
   els.progress.style.width = "2%";
   setStage("reason");
   try {
-    const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm@0.2.83");
+    const { CreateMLCEngine } =
+      await import("https://esm.run/@mlc-ai/web-llm@0.2.83");
     state.engine = await CreateMLCEngine(MODEL_ID, {
       initProgressCallback: (report) => {
-        const value = Number.isFinite(report.progress) ? Math.round(report.progress * 100) : 4;
+        const value = Number.isFinite(report.progress)
+          ? Math.round(report.progress * 100)
+          : 4;
         els.progress.style.width = `${Math.max(2, value)}%`;
-        els.engineStatus.textContent = report.text || `Preparing Qwen Lite… ${value}%`;
+        els.engineStatus.textContent =
+          report.text || `Preparing Qwen Lite… ${value}%`;
       },
     });
     els.progress.style.width = "100%";
     els.engineBadge.textContent = "QWEN READY";
-    els.engineStatus.textContent = "Qwen Lite is loaded and cached by this browser. Your prompts and generated replies now stay on this device.";
+    els.engineStatus.textContent =
+      "Qwen Lite is loaded and cached by this browser. Your prompts and generated replies now stay on this device.";
     els.sessionMode.textContent = "REAL QWEN LITE / ON-DEVICE";
     els.loadModel.querySelector("span").textContent = "QWEN LITE READY";
-    els.loadModel.querySelector("b").textContent = "Model loaded on this device";
+    els.loadModel.querySelector("b").textContent =
+      "Model loaded on this device";
     setEngineMode("qwen");
     setStage(null);
-    appendMessage("assistant", "Qwen Lite is ready. Ask a short question by typing or using the microphone.", "SYSTEM / MODEL READY");
+    appendMessage(
+      "assistant",
+      "Qwen Lite is ready. Ask a short question by typing or using the microphone.",
+      "SYSTEM / MODEL READY",
+    );
     els.input.focus();
   } catch (error) {
     state.engine = null;
@@ -198,19 +243,24 @@ async function loadQwen() {
     setStage(null);
   } finally {
     state.busy = false;
+    els.loadModel.disabled = false;
   }
 }
 
 function openGuidedMode() {
-  if (state.busy) return;
-  speechSynthesis.cancel();
+  if (state.busy || state.speechSessionActive) return;
+  window.speechSynthesis?.cancel();
   els.engineBadge.textContent = "GUIDED MODE";
-  els.engineStatus.textContent = "The instant preview is active. It demonstrates listening, transcription, and spoken output with clearly labelled example responses—not an AI model.";
+  els.engineStatus.textContent =
+    "The instant preview is active. It demonstrates listening, transcription, and spoken output with clearly labelled example responses—not an AI model.";
   els.progress.style.width = "0";
   els.sessionMode.textContent = "GUIDED PREVIEW / NO MODEL";
   setEngineMode("guided");
   setStage(null);
-  appendMessage("assistant", "Guided preview ready. Ask one of the sample questions, or load Qwen Lite for real model generation.");
+  appendMessage(
+    "assistant",
+    "Guided preview ready. Ask one of the sample questions, or load Qwen Lite for real model generation.",
+  );
   els.input.focus();
 }
 
@@ -237,7 +287,12 @@ async function qwenReply(prompt, target) {
 }
 
 function speak(text) {
-  if (!els.voiceOutput.checked || !text || !("speechSynthesis" in window)) {
+  if (
+    document.getElementById("demo").hidden ||
+    !els.voiceOutput.checked ||
+    !text ||
+    !("speechSynthesis" in window)
+  ) {
     setStage(null);
     return;
   }
@@ -247,28 +302,41 @@ function speak(text) {
   utterance.pitch = 1;
   utterance.onend = () => setStage(null);
   utterance.onerror = () => setStage(null);
-  speechSynthesis.cancel();
+  window.speechSynthesis?.cancel();
   speechSynthesis.speak(utterance);
 }
 
 async function sendMessage() {
+  if (state.mode === "idle" || document.getElementById("demo").hidden) return;
   const prompt = els.input.value.trim();
-  if (!prompt || state.busy || state.speechSessionActive || (state.mode === "qwen" && !state.engine)) return;
+  if (
+    !prompt ||
+    state.busy ||
+    state.speechSessionActive ||
+    (state.mode === "qwen" && !state.engine)
+  )
+    return;
   state.busy = true;
   els.send.disabled = true;
   els.mic.disabled = true;
   els.input.value = "";
   appendMessage("user", prompt);
   setStage("reason");
-  const assistant = appendMessage("assistant", "", state.mode === "qwen" ? "MURMURX / QWEN LITE" : "MURMURX / GUIDED PREVIEW");
+  const assistant = appendMessage(
+    "assistant",
+    "",
+    state.mode === "qwen" ? "MURMURX / QWEN LITE" : "MURMURX / GUIDED PREVIEW",
+  );
   assistant.article.classList.add("thinking");
   let reply = "";
   try {
     if (state.mode === "qwen") {
       reply = await qwenReply(prompt, assistant.paragraph);
-      state.history.push({ role: "user", content: prompt }, { role: "assistant", content: reply });
+      state.history.push(
+        { role: "user", content: prompt },
+        { role: "assistant", content: reply },
+      );
     } else {
-      await new Promise((resolve) => window.setTimeout(resolve, 420));
       reply = guidedReply(prompt);
       assistant.paragraph.textContent = reply;
     }
@@ -287,9 +355,11 @@ async function sendMessage() {
 }
 
 function setupSpeechRecognition() {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const Recognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
-    els.browserNote.textContent = "This browser does not provide speech recognition. You can still type, run Qwen Lite locally, and hear spoken replies.";
+    els.browserNote.textContent =
+      "This browser does not provide speech recognition. You can still type, run Qwen Lite locally, and hear spoken replies.";
     return;
   }
   const recognition = new Recognition();
@@ -307,7 +377,11 @@ function setupSpeechRecognition() {
   };
   recognition.onresult = (event) => {
     let interim = "";
-    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+    for (
+      let index = event.resultIndex;
+      index < event.results.length;
+      index += 1
+    ) {
       const result = event.results[index];
       const transcript = result[0]?.transcript?.trim() || "";
       if (!transcript) continue;
@@ -328,15 +402,17 @@ function setupSpeechRecognition() {
     }
     if (event.error === "aborted" && !state.speechSessionActive) return;
     state.speechSessionActive = false;
-    state.recognitionError = event.error === "not-allowed"
-      ? "Microphone permission was denied"
-      : `Speech input stopped: ${event.error}`;
+    state.recognitionError =
+      event.error === "not-allowed"
+        ? "Microphone permission was denied"
+        : `Speech input stopped: ${event.error}`;
   };
   recognition.onend = () => {
     state.recognitionActive = false;
     if (state.speechSessionActive && !state.busy) {
       if (state.speechInterim) {
-        state.speechFinal = `${state.speechFinal} ${state.speechInterim}`.trim();
+        state.speechFinal =
+          `${state.speechFinal} ${state.speechInterim}`.trim();
         state.speechInterim = "";
         els.input.value = state.speechFinal;
       }
@@ -376,20 +452,37 @@ els.samples.forEach((button) => {
   button.addEventListener("click", () => {
     els.input.value = button.textContent;
     if (state.mode === "idle") {
-      els.engineStatus.textContent = "Choose real Qwen Lite or the guided preview before sending a prompt.";
-      document.querySelector(".engine-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      els.engineStatus.textContent =
+        "Choose real Qwen Lite or the guided preview before sending a prompt.";
+      document
+        .querySelector(".engine-panel")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     sendMessage();
   });
 });
 els.voiceOutput.addEventListener("change", () => {
-  if (!els.voiceOutput.checked) speechSynthesis.cancel();
+  if (!els.voiceOutput.checked) window.speechSynthesis?.cancel();
 });
-window.addEventListener("beforeunload", () => speechSynthesis.cancel());
+window.addEventListener("beforeunload", () => window.speechSynthesis?.cancel());
 
 setupSpeechRecognition();
 setEngineMode("idle");
 if (!navigator.gpu) {
-  els.engineStatus.textContent = "Real Qwen Lite needs WebGPU, which this browser does not expose. The guided preview works immediately, and typed input still demonstrates the full interface.";
+  els.engineStatus.textContent =
+    "Real Qwen Lite needs WebGPU, which this browser does not expose. The guided preview works immediately, and typed input still demonstrates the full interface.";
 }
+
+function leaveChat() {
+  window.speechSynthesis?.cancel();
+  if (state.speechSessionActive || state.recognitionActive) {
+    state.speechSessionActive = false;
+    state.recognitionError = "Microphone stopped";
+    clearTimeout(state.recognitionRestartTimer);
+    state.recognition.abort();
+    finishSpeechCapture();
+  }
+}
+window.addEventListener("viewchange", leaveChat);
+window.addEventListener("pagehide", leaveChat);

@@ -8,9 +8,8 @@ HIST: list[tuple[str,str]] = []
 def run_once():
     print("🎤 Speak to MurmurX (auto-stop on silence)")
     pcm = record_until_silence()
-    text = transcribe_pcm16(pcm)
+    text = transcribe_pcm16(pcm) if pcm else ""
     
-    # Need to make the LLM wait and listen for x amount of time before moving on and saying '…no speech detected.'
     if not text:
         print("…no speech detected."); return
     print(f"📝 {text}")
