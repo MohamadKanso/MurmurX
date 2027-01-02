@@ -190,6 +190,7 @@ app/
 docs/
   index.html        live browser demo
   styles.css        demo design and responsive layout
+  timing.js         local waveform, pause detection and comparison playback
   app.js            microphone, WebLLM, Qwen Lite, and spoken replies
 ```
 

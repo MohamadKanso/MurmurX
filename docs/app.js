@@ -201,6 +201,9 @@ async function loadQwen() {
   }
   state.busy = true;
   els.loadModel.disabled = true;
+  els.guidedMode.disabled = true;
+  els.mic.disabled = true;
+  els.send.disabled = true;
   els.engineBadge.textContent = "LOADING";
   els.engineStatus.textContent = "Loading the WebLLM runtime…";
   els.progress.style.width = "2%";
@@ -239,11 +242,12 @@ async function loadQwen() {
     els.progress.style.width = "0";
     els.engineBadge.textContent = "LOAD FAILED";
     els.engineStatus.textContent = `Qwen Lite could not start: ${error.message}. The instant guided preview is still available.`;
-    els.loadModel.disabled = false;
     setStage(null);
   } finally {
     state.busy = false;
     els.loadModel.disabled = false;
+    els.guidedMode.disabled = false;
+    setEngineMode(state.mode);
   }
 }
 
@@ -252,7 +256,7 @@ function openGuidedMode() {
   window.speechSynthesis?.cancel();
   els.engineBadge.textContent = "GUIDED MODE";
   els.engineStatus.textContent =
-    "The instant preview is active. It demonstrates listening, transcription, and spoken output with clearly labelled example responses—not an AI model.";
+    "Try a sample question. Guided replies are scripted. Switch to Qwen Lite for generated answers.";
   els.progress.style.width = "0";
   els.sessionMode.textContent = "GUIDED PREVIEW / NO MODEL";
   setEngineMode("guided");
@@ -345,11 +349,12 @@ async function sendMessage() {
     assistant.paragraph.textContent = reply;
   } finally {
     assistant.article.classList.remove("thinking");
+    els.messages.scrollTop = els.messages.scrollHeight;
     state.busy = false;
     els.send.disabled = false;
     els.mic.disabled = !state.recognition;
     if (state.recognition) showIdleMicState();
-    els.input.focus();
+    if (matchMedia("(pointer: fine)").matches) els.input.focus();
     speak(reply);
   }
 }
