@@ -277,7 +277,7 @@ textarea:focus-visible {
   position: relative;
   margin: 22px 0;
   flex: 1;
-  min-height: 120px;
+  min-height: 104px;
 }
 .wave canvas {
   position: absolute;
@@ -481,5 +481,103 @@ input[type="range"] {
   }
   .demo-shell button {
     padding: 8px;
+  }
+}
+
+#scenario,
+#pace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#script {
+  font-size: clamp(17px, 1.6vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+#script span,
+#timer {
+  display: block;
+}
+#correction {
+  color: var(--kp-ink);
+}
+#correction.missed {
+  color: #999;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+#clock {
+  min-width: 5.4em;
+  text-align: right;
+}
+#timer {
+  font-size: clamp(29px, 3.25vw, 48px);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+#pace {
+  margin-left: auto;
+  color: #bbb;
+  font-size: 14px;
+  gap: 6px;
+}
+#pause {
+  font: inherit;
+  color: white;
+  cursor: pointer;
+  background: #191919;
+  border: 1px solid #333;
+  appearance: none;
+  padding: 0 28px 0 10px;
+  height: 40px;
+  border-radius: 0;
+}
+#pace {
+  position: relative;
+}
+#pace::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  right: 12px;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#recording strong {
+  min-width: 0;
+}
+.listen .kp-action {
+  min-width: 108px;
+}
+@media (max-width: 1050px) {
+  #pace {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  #script {
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  #clock {
+    min-width: 4.4em;
+  }
+  #scenario {
+    gap: 6px;
+  }
+  .listen .kp-action {
+    flex: 1;
+    padding: 0 4px;
+  }
+  #pause {
+    height: 44px;
+  }
+  .listen .wave {
+    min-height: 68px;
   }
 }

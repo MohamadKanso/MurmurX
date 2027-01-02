@@ -12,14 +12,27 @@ to an app server.
 
 **[Open the live MurmurX voice lab →](https://mohamadkanso.github.io/MurmurX/)**
 
-Play the first turn, then compare it with the full sample. Adjust the pause to hear
-how a voice assistant can interrupt a caller. Open a short audio file to test
-your own recording locally (up to 60 seconds and 12 MB).
+**Can you get a ten-second timer?** The speaker says “Set a timer for ten
+minutes.” After a pause, she adds “Wait, I meant ten seconds.”
+
+1. Press **Run demo**. At 400 ms the assistant cuts in and starts a ten-minute countdown.
+2. Choose **Catch it at 800 ms**. Hear the correction and watch the ten-second countdown instead.
+3. Change the speaker’s pause. Find the shortest wait that still catches the correction.
+
+The lab changes the silence in the recording and measures the resulting audio
+in 10 ms frames. Two prerecorded replies match the two possible outcomes.
+The sample uses synthetic voices created with Sound. The countdown runs locally
+and stops when you leave the tab. This timing exercise needs no model download.
+
+**Open audio** tests your own recording locally (up to 60 seconds and 12 MB).
+Compare the captured turn with the full file. Uploaded clips stay in the tab
+and never trigger the sample timer.
 
 The browser checks first-channel energy in 10 ms frames. Background noise can
 trigger it. Desktop capture uses WebRTC VAD, waits for speech before counting
 silence and keeps 200 ms of pre-roll. Both stop at the configured pause or
-the recording limit. Run the capture tests with `python3 -m unittest discover -s tests`.
+the recording limit. Run the capture tests with `python3 -m unittest discover -s tests`
+and the browser timing tests with `node --test tests/timing.test.cjs`.
 
 [Chat](https://mohamadkanso.github.io/MurmurX/#demo) offers two modes:
 
